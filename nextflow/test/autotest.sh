@@ -1,7 +1,55 @@
 #!/bin/bash
  
 set -eu
-PULLREQUEST=$1
+
+# ------------------------
+# HELP FUNCTION
+# ------------------------
+function print_help() {
+cat <<EOF
+
+	./autotest.sh [options]
+ test wrapper
+
+Usage:
+	./autotest.sh [options]
+
+Options:
+	-p, --pullrequestid NR
+	-h, --help				Show this help message
+
+Examples:
+	# Run all tests
+	./autotest.sh -p NR
+EOF
+}
+
+# ------------------------
+# ARGUMENT PARSING
+# ------------------------
+while [[ $# -gt 0 ]]; do
+	case "${1}" in
+		-p|--pullrequestid)
+			PULLREQUEST="${2}"
+			shift 2
+			;;
+		-h|--help)
+			print_help
+			exit 0
+			;;
+		*)
+			echo "Unknown argument: ${1}"
+			exit 1
+			;;
+	esac
+done
+
+if [[ -z "${PULLREQUEST:-}" ]]
+then
+	echo "Error: -p/--pullrequestid is required." >&2
+	print_help
+	exit 1
+fi
 
 #
 ## functions

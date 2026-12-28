@@ -1,7 +1,7 @@
 process LIFTOVER {
     label 'liftover'
     tag "$pair_id"
-    module = ['picard/2.26.10-Java-8-LTS','HTSlib/1.16-GCCcore-11.3.0']
+    module = ['picard/2.26.10-Java-8-LTS', params.htsLibVersion ]
 
     input:
     tuple val(meta), path(file)

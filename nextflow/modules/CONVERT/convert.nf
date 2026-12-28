@@ -1,6 +1,6 @@
 process CONVERT {
     tag "$pair_id"
-    module = ['array-as-vcf/1.1.0-GCCcore-11.3.0-Python-3.10.4', params.htsLibVersion ]
+    module = [ params.arrayAsVcfVersion, params.htsLibVersion ]
 
     input:
     tuple val(meta), path(oafile)

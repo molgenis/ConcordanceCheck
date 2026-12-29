@@ -149,7 +149,8 @@ compare_results_dirs() {
 			if bash "${truth_set_dir}/validate.sh" \
 				"${truth_set_dir}" \
 				"${compare_dir}" \
-				"${logs_dir}"; then
+				"${logs_dir}" \
+				"${TRACKER}"; then
 				echo "${truth_set}: Validation passed."
 			else
 				echo "${truth_set}: Validation failed."

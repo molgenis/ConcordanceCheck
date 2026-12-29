@@ -1,7 +1,7 @@
 process CONCORDANCE {
     label 'concordance'
     tag "$pair_id"
-    module = ['CompareGenotypeCalls/1.8.1-Java-8-LTS','HTSlib/1.16-GCCcore-11.3.0']
+    module = [ params.compareGenotypeCallsVersion, params.htsLibVersion ]
 
     publishDir "$params.output", mode: 'copy', overwrite: true
 

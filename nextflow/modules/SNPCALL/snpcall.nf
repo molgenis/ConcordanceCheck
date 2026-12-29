@@ -1,6 +1,6 @@
 process SNPCALL {
     tag "$pair_id"
-    module = ['BCFtools/1.19-GCCcore-11.3.0','SAMtools/1.16.1-GCCcore-11.3.0']
+    module = [ params.bcfToolsVersion, params.samToolsVersion ]
 
     input:
     tuple val(meta), path(alignmentfile)

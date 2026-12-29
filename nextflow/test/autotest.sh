@@ -70,7 +70,6 @@ compare_results_dirs() {
 
 		truth_set=$(basename "${truth_set_dir}")
 
-		echo
 		echo "Checking truth set: ${truth_set}"
 
 		# Compare .sample and .variants files, if present

@@ -23,9 +23,9 @@ results_sample="$(awk -F'\t' 'NR==2 { print $4 }' "${sample_file}")"
 
 if [[ "${duplicated_snps}" -eq 4 && "${results_snps}" -eq 1 &&  "${results_sample}" -eq 69 ]]
 then
-	echo "Test passed: expected ${duplicated_snps}, ${results_snps} and ${results_sample} found."
+	echo "Test passed: expected NRs ${duplicated_snps}, ${results_snps} and ${results_sample} found."
 	exit 0
 else
-	echo "Test failed: expected 4 and 1 and 69, found ${duplicated_snps}, ${results_snps} and ${results_sample}."
+	echo "Test failed: expected NRs are 4 and 1 and 69, but found ${duplicated_snps}, ${results_snps} and ${results_sample}."
 	exit 1
 fi

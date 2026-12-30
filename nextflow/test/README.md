@@ -1,14 +1,16 @@
 # Tests for ConcordanceCheck
 
-# samples
-# NA24385 VCF:      DNA-001 t/m DNA-006, RNA-008 / RNA-009
-#         BAM/CRAM: NA24385
+## Samples:
+|Original_ID|fileTypes    | IDs.                   |
+| --------- | ------------| ---------------------- |
+|NA24385 |VCF:            |DNA-001 t/m DNA-006, RNA-008 / RNA-009|
+|        |BAM/CRAM:       |NA24385|
+|NA12878 |VCF:            |DNA-001| 
+|        |BAM/CRAM:       |RNA-008, DNA-004.GRCh37 DNA-001.GRCh37|
+|        |OPAR:           |OA001, OA002|
 
-# NA12878 VCF:      DNA-001 
-#         BAM/CRAM: RNA-008, DNA-004.GRCh37 DNA-001.GRCh37
-#         OPAR:     OA001, OA002
 
-# Testcases: 
+## Testcases: 
 
 ## DNA → RNA
 | TEST ID| InputType A | Sample A       | InputType B | Sample B       | Datatypes | Build mix | Testtype                   |
@@ -78,8 +80,16 @@
 | 100027 | cram        | NA12878.GRCh38 | txt         | OPAR-002.GRCh37 | DNA → OPAR | 38 vs 37  | cross-build/cross-platform |
 | 100037 | cram        | NA12878.GRCh37 | txt         | OPAR-002.GRCh37 | DNA → OPAR | same (37) | cross-build/cross-platform |
 | 100038 | cram        | NA12878.GRCh38 | txt         | OPAR-001.GRCh37 | DNA → OPAR | 38 vs 37  | cross-build/cross-platform |
-| 100041 | vcf         | NA12878.GRCh37 | txt         | OPAR-001.GRCh37 | DNA → OPAR | same (37) |Failed opar run/empty call col. |
-| 100042 | vcf         | NA12878.GRCh38 | txt         | OPAR-001.GRCh37 | DNA → OPAR | 38 vs 37 |Failed opar run/empty call col. |
+
+## Corner cases
+| TEST ID| InputType A | Sample A       | InputType B | Sample B        | Datatypes  | Build mix | Testtype                   |
+| ------ | ----------- | -------------- | ----------- | --------------- | ---------- | --------- | -------------------------- |
+| 100041 | vcf         | NA12878.GRCh37 | txt         | OPAR-001.GRCh37 | DNA → OPAR | same (37) |Failed opar run/empty call col|
+| 100042 | vcf         | NA12878.GRCh38 | txt         | OPAR-001.GRCh37 | DNA → OPAR | 38 vs 3 7 |Failed opar run/empty call col. |
+| 100043 | cram        | NA12878.GRCh37 | vcf         | NA12878.GRCh37  | DNA → DN A | same (37) |Duplicate SNPs in VCF  | 
+
+
+
 
 ## PGX → OPAR
 | TEST ID| InputType A | Sample A       | InputType B | Sample B        | Datatypes  | Build mix | Testtype        |

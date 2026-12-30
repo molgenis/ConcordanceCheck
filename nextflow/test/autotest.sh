@@ -54,6 +54,39 @@ fi
 #
 ## functions
 #
+
+# Write into TRACKER file for test report layout.
+record_result() {
+	local truth_set="${1}" check="${2}" status="${3}" reason="${4:-}"
+	printf '%s\t%s\t%s\t%s\n' "${truth_set}" "${check}" "${status}" "${reason}" >> "${TRACKER}"
+	if [[ "${status}" == 'PASS' ]]
+	then
+		pass=$(( pass + 1 ))
+	else
+		fail=$(( fail + 1 ))
+	fi
+}
+
+print_report() {
+	local line=$(printf '%.0s=' {1..100})
+
+	echo ""
+	echo "========= CONCORDANCECHECK TEST REPORT ========="
+	echo ""
+	{
+		printf '%s\t%s\t%s\t%s\n' 'TRUTH SET' 'CHECK' 'STATUS' 'REASON'
+		# Shorten to 45 characters
+		while IFS=$'\t' read -r ts check status reason
+		do
+			printf '%s\t%s\t%s\t%s\n' "${ts:0:45}" "${check}" "${status}" "${reason}"
+		done < "${TRACKER}"
+	} | column -t -s $'\t'
+	echo ""
+	echo "${line}"
+	echo "Total: $(( pass + fail ))   PASS: ${pass}   FAIL: ${fail}"
+}
+
+
 compare_results_dirs() {
 	truth_dir="${1}"
 	compare_dir="${2}"
@@ -61,7 +94,7 @@ compare_results_dirs() {
 	error=0
 
 	if [[ ! -d "${truth_dir}" || ! -d "${compare_dir}" ]]; then
-		echo "One or both directories do not exist."
+		record_result 'ALL' 'directories' 'FAIL' 'truth or results dir missing'
 		return 1
 	fi
 
@@ -77,10 +110,11 @@ compare_results_dirs() {
 			[[ -f "${file1}" ]] || continue
 
 			filename=$(basename "${file1}")
+			check=".${filename##*.}"
 			file2="${compare_dir}/${filename}"
 
 			if [[ ! -f "${file2}" ]]; then
-				echo "File ${filename} not found in ${compare_dir}"
+				record_result "${truth_set}" "${check}" 'FAIL' 'missing in results dir.'
 				error=1
 				continue
 			fi
@@ -101,9 +135,9 @@ compare_results_dirs() {
 			fi
 
 			if diff -q "${file1}" "${file2}" > /dev/null; then
-				echo "${filename} is equal."
+				record_result "${truth_set}" "${check}" 'PASS'
 			else
-				echo "${filename} differs."
+				record_result "${truth_set}" "${check}" 'FAIL' 'files differ'
 				error=1
 			fi
 		done
@@ -115,7 +149,8 @@ compare_results_dirs() {
 			if bash "${truth_set_dir}/validate.sh" \
 				"${truth_set_dir}" \
 				"${compare_dir}" \
-				"${logs_dir}"; then
+				"${logs_dir}" \
+				"${TRACKER}"; then
 				echo "${truth_set}: Validation passed."
 			else
 				echo "${truth_set}: Validation failed."
@@ -263,7 +298,15 @@ done
 
 echo "All jobs have finished."
 
+# Set report defaults
+TRACKER="${WORKDIR}/logs/tracker.tsv"
+pass=0
+fail=0
+
 #check output content in trueSet and results dir.
-compare_results_dirs "${WORKDIR}/nextflow/test/trueSet/" "${WORKDIR}/results/" "${TMPDIRECTORY}/logs/concordance"
+compare_results_dirs "${WORKDIR}/nextflow/test/trueSet/" "${WORKDIR}/results/" "${TMPDIRECTORY}/logs/concordance" "${TRACKER}"
+
+#print test report using ${TRACKER}
+print_report
 
 exit 0
